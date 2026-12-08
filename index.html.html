@@ -1,0 +1,2634 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>時區入門互動教室 — 從零開始學懂世界時間</title>
+  <style>
+    /* =========================================
+       1. 設計系統變數與基礎排版
+       ========================================= */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      --bg-main: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+
+      --indigo-950: #1e1b4b;
+      --indigo-900: #312e81;
+      --indigo-700: #4338ca;
+      --indigo-600: #4f46e5;
+      --indigo-100: #e0e7ff;
+
+      --gold-500: #f59e0b;
+      --gold-400: #fbbf24;
+      --gold-100: #fef3c7;
+
+      --sky-500: #0ea5e9;
+      --sky-100: #e0f2fe;
+
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       2. 頂部標題與 5 關卡導覽列
+       ========================================= */
+    .app-header {
+      background: linear-gradient(135deg, var(--indigo-950) 0%, var(--indigo-900) 60%, #2e2a72 100%);
+      color: #ffffff;
+      padding: 1.15rem 1rem 0.95rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 20px rgba(21, 20, 56, 0.25);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+      color: var(--indigo-950);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-title p {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-large-toggle {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-large-toggle:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-large-toggle.active {
+      background: var(--gold-400);
+      color: var(--indigo-950);
+      border-color: var(--gold-400);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+    }
+
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .progress-bar-bg {
+      width: 84px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, var(--gold-400), #fde68a);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.5rem;
+    }
+
+    .nav-tab {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      padding: 0.58rem 0.45rem;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.18rem;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .nav-tab.active {
+      background: #ffffff;
+      color: var(--indigo-900);
+      border-color: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+      font-weight: 700;
+    }
+
+    .nav-tab-num {
+      font-size: 0.72rem;
+      opacity: 0.88;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav-tab.active .nav-tab-num {
+      color: var(--indigo-600);
+    }
+
+    .nav-tab-label {
+      font-size: 0.86rem;
+      line-height: 1.25;
+    }
+
+    .check-badge {
+      display: none;
+      color: var(--emerald-600);
+      font-weight: 800;
+    }
+
+    .nav-tab.visited .check-badge {
+      display: inline;
+    }
+
+    /* =========================================
+       3. 主內容容器與共用元件
+       ========================================= */
+    .main-container {
+      max-width: 1120px;
+      margin: 1.4rem auto 3rem;
+      padding: 0 1rem;
+    }
+
+    .module-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .module-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .module-hero {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      margin-bottom: 1.2rem;
+    }
+
+    .module-badge {
+      display: inline-block;
+      background: var(--indigo-100);
+      color: var(--indigo-700);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.24rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+
+    .module-hero h2 {
+      font-size: 1.48rem;
+      color: var(--indigo-900);
+      margin-bottom: 0.35rem;
+    }
+
+    .module-hero p {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      margin-bottom: 1.2rem;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--indigo-900);
+      margin-bottom: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.2rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.62rem 1.2rem;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--indigo-600);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--indigo-700);
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+      color: var(--indigo-950);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--indigo-700);
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .btn-outline:hover {
+      background: var(--indigo-100);
+      border-color: var(--indigo-600);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--indigo-600);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.4);
+      cursor: pointer;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px solid #fcd34d;
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.3rem;
+      color: #78350f;
+      margin-bottom: 1.2rem;
+    }
+
+    .formula-highlight {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #92400e;
+      margin: 0.35rem 0;
+    }
+
+    .module-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.4rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .day-badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .day-today { background: var(--sky-100); color: #0369a1; }
+    .day-yesterday { background: var(--rose-100); color: var(--rose-600); }
+    .day-tomorrow { background: var(--emerald-100); color: var(--emerald-600); }
+
+    /* =========================================
+       4. 第一關：地球自轉模擬器
+       ========================================= */
+    .earth-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .canvas-wrapper {
+      background: radial-gradient(circle at 80% 50%, #262359 0%, #11102b 65%, #070614 100%);
+      border-radius: var(--radius-lg);
+      padding: 0.5rem;
+      border: 1px solid #2e2a72;
+      overflow: hidden;
+    }
+
+    #earthCanvas {
+      width: 100%;
+      height: 360px;
+      display: block;
+    }
+
+    .sim-controls {
+      margin-top: 0.9rem;
+      background: var(--bg-subtle);
+      padding: 0.95rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .sim-controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .city-status-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .city-mini-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 1.05rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: #ffffff;
+    }
+
+    .city-mini-card.is-day {
+      background: linear-gradient(90deg, #ffffff 62%, #fef9c3 100%);
+      border-color: #fde68a;
+    }
+
+    .city-mini-card.is-night {
+      background: linear-gradient(90deg, #ffffff 58%, #e0e7ff 100%);
+      border-color: #c7d2fe;
+    }
+
+    .city-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 0.45rem;
+    }
+
+    .city-time-big {
+      font-size: 1.32rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--indigo-900);
+    }
+
+    .phase-tag {
+      font-size: 0.78rem;
+      padding: 0.2rem 0.58rem;
+      border-radius: 999px;
+      font-weight: 700;
+      display: inline-block;
+      margin-top: 0.15rem;
+    }
+
+    /* =========================================
+       5. 第二關 & 第三關：世界時區互動地圖
+       ========================================= */
+    .tz-map-wrapper {
+      background: #f8fafc;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .tz-map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .tz-map-readout {
+      background: var(--indigo-100);
+      color: var(--indigo-900);
+      padding: 0.58rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      border-left: 4px solid var(--indigo-600);
+    }
+
+    .tz-map-scroll {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+
+    #stage2TzMapSvg,
+    #stage3TzMapSvg {
+      width: 100%;
+      min-width: 980px;
+      height: 360px;
+      display: block;
+    }
+
+    .map-col-hit {
+      cursor: pointer;
+    }
+
+    .map-col-hit:hover {
+      opacity: 0.85;
+    }
+
+    .map-city-pin {
+      cursor: pointer;
+    }
+
+    .tz-map-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.55rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .s2-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      background: var(--bg-subtle);
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      margin-top: 0.9rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .tz-info-panel {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.3rem;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.9rem;
+      border-left: 5px solid var(--indigo-600);
+    }
+
+    .s2-clock-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ew-time {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--indigo-900);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    /* =========================================
+       6. 第三關：互動時差計算機與雙軌時間軸
+       ========================================= */
+    .calc-selectors {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1rem;
+      align-items: end;
+      margin-bottom: 1.15rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-select {
+      width: 100%;
+      padding: 0.68rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.96rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .clock-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin: 1.15rem 0;
+    }
+
+    .clock-card {
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.35rem;
+      border: 2px solid var(--border-color);
+    }
+
+    .clock-card.day-theme {
+      background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+      border-color: #fde68a;
+    }
+
+    .clock-card.night-theme {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      color: #ffffff;
+      border-color: #4338ca;
+    }
+
+    .clock-card.night-theme .clock-meta {
+      color: #c7d2fe;
+    }
+
+    .clock-time-large {
+      font-size: 2.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      margin: 0.35rem 0;
+    }
+
+    .step-breakdown {
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.2rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.6rem;
+      font-size: 0.95rem;
+    }
+
+    .step-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+    }
+
+    .step-num {
+      background: var(--indigo-600);
+      color: #ffffff;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .timeline-box {
+      overflow-x: auto;
+      padding-bottom: 0.45rem;
+    }
+
+    .timeline-grid {
+      min-width: 740px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 92px repeat(24, 1fr);
+      gap: 2px;
+      align-items: center;
+    }
+
+    .tl-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--indigo-900);
+    }
+
+    .tl-cell {
+      height: 32px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .tl-sleep { background: #e2e8f0; color: #64748b; }
+    .tl-awake { background: #fef3c7; color: #92400e; }
+    .tl-work { background: #bae6fd; color: #0369a1; }
+    .tl-overlap { outline: 2px solid var(--emerald-600); z-index: 2; }
+    .tl-current { box-shadow: inset 0 0 0 2.5px var(--indigo-900); font-weight: 800; }
+
+    .tl-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.6rem;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      margin-right: 0.3rem;
+      vertical-align: middle;
+    }
+
+    /* =========================================
+       7. 第四關：飛越太平洋模擬器
+       ========================================= */
+    .flight-stage {
+      background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 100%);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem;
+      color: #ffffff;
+    }
+
+    #flightSvg {
+      width: 100%;
+      height: 230px;
+      display: block;
+    }
+
+    .flight-dashboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 0.9rem;
+    }
+
+    .flight-stat {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 0.8rem;
+      text-align: center;
+    }
+
+    .flight-stat-label {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .flight-stat-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 0.2rem;
+    }
+
+    .idl-banner {
+      margin-top: 0.9rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid var(--gold-400);
+      color: #fef3c7;
+      font-size: 0.94rem;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* =========================================
+       8. 第五關：實戰小測驗
+       ========================================= */
+    .quiz-progress-bar {
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.2rem;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--indigo-600), var(--sky-500));
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .quiz-question {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--indigo-900);
+      margin-bottom: 1.05rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.7rem;
+    }
+
+    .quiz-opt-btn {
+      text-align: left;
+      padding: 0.95rem 1.15rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: #ffffff;
+      font-size: 0.98rem;
+      font-family: inherit;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--indigo-600);
+      background: #f5f3ff;
+    }
+
+    .quiz-opt-btn.correct {
+      border-color: var(--emerald-600);
+      background: var(--emerald-100);
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .quiz-opt-btn.wrong {
+      border-color: var(--rose-600);
+      background: var(--rose-100);
+      color: #9f1239;
+    }
+
+    .quiz-feedback {
+      margin-top: 1.1rem;
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-md);
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.fb-correct {
+      background: #ecfdf5;
+      border-left: 5px solid var(--emerald-600);
+      color: #065f46;
+    }
+
+    .quiz-feedback.fb-wrong {
+      background: #fff1f2;
+      border-left: 5px solid var(--rose-600);
+      color: #9f1239;
+    }
+
+    .quiz-result-box {
+      text-align: center;
+      padding: 2rem 1rem;
+      display: none;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--indigo-600), var(--indigo-900));
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.35);
+    }
+
+    .score-num {
+      font-size: 2.1rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      background: var(--gold-100);
+      color: #92400e;
+      border: 1.5px solid var(--gold-400);
+      padding: 0.4rem 1.1rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin: 0.5rem 0 1rem;
+    }
+
+    /* =========================================
+       9. 響應式調整
+       ========================================= */
+    @media (max-width: 820px) {
+      .nav-tab { padding: 0.45rem 0.2rem; }
+      .nav-tab-label { font-size: 0.72rem; }
+      .earth-layout,
+      .grid-2,
+      .clock-compare-grid,
+      .calc-selectors,
+      .flight-dashboard,
+      .tz-info-panel {
+        grid-template-columns: 1fr;
+      }
+      #earthCanvas { height: 300px; }
+    }
+
+    /* =========================================
+       10. 大字版（教室投影模式）
+       ========================================= */
+    body.large-text {
+      font-size: 1.24rem;
+      line-height: 1.75;
+    }
+
+    body.large-text .header-inner,
+    body.large-text .main-container {
+      max-width: 1280px;
+    }
+
+    body.large-text .brand-title h1 { font-size: 1.65rem; }
+    body.large-text .brand-title p { font-size: 1.02rem; }
+    body.large-text .progress-box,
+    body.large-text .btn-large-toggle { font-size: 1.05rem; padding: 0.5rem 1.05rem; }
+    body.large-text .nav-tab-num { font-size: 0.92rem; }
+    body.large-text .nav-tab-label { font-size: 1.1rem; }
+
+    body.large-text .module-badge { font-size: 1rem; }
+    body.large-text .module-hero h2 { font-size: 1.95rem; }
+    body.large-text .module-hero p { font-size: 1.22rem; }
+    body.large-text .card-title { font-size: 1.45rem; }
+    body.large-text .btn { font-size: 1.12rem; padding: 0.78rem 1.4rem; }
+    body.large-text .form-group label { font-size: 1.1rem; }
+    body.large-text .form-select { font-size: 1.2rem; padding: 0.82rem 1rem; }
+
+    body.large-text #earthCanvas { height: 430px; }
+    body.large-text .city-time-big { font-size: 1.75rem; }
+    body.large-text .phase-tag { font-size: 1rem; }
+    body.large-text .formula-highlight { font-size: 1.58rem; }
+
+    body.large-text #stage2TzMapSvg,
+    body.large-text #stage3TzMapSvg {
+      min-width: 1180px;
+      height: 430px;
+    }
+    body.large-text .ew-time { font-size: 2.8rem; }
+    body.large-text .clock-time-large { font-size: 3rem; }
+    body.large-text .day-badge { font-size: 1rem; padding: 0.28rem 0.8rem; }
+    body.large-text .tz-map-readout { font-size: 1.2rem; padding: 0.75rem 1.15rem; }
+    body.large-text .tz-map-hint { font-size: 1rem; }
+    body.large-text .step-list { font-size: 1.2rem; gap: 0.8rem; }
+    body.large-text .step-num { width: 30px; height: 30px; font-size: 1rem; }
+    body.large-text .tl-label { font-size: 1.02rem; }
+    body.large-text .tl-cell { height: 40px; font-size: 0.92rem; }
+    body.large-text .tl-legend { font-size: 1rem; }
+
+    body.large-text #flightSvg { height: 270px; }
+    body.large-text .flight-stat-label { font-size: 1rem; }
+    body.large-text .flight-stat-val { font-size: 1.5rem; }
+    body.large-text .idl-banner { font-size: 1.2rem; }
+
+    body.large-text .quiz-question { font-size: 1.52rem; }
+    body.large-text .quiz-opt-btn { font-size: 1.22rem; padding: 1.15rem 1.35rem; }
+    body.large-text .quiz-feedback { font-size: 1.16rem; }
+    body.large-text .rank-badge { font-size: 1.32rem; }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand-title">
+          <div class="brand-icon">🌍</div>
+          <div>
+            <h1>時區入門互動教室</h1>
+            <p>專為新手設計：5 個步驟徹底搞懂世界時間（以澳門為出發點）</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="largeTextToggleBtn" class="btn-large-toggle" type="button" aria-pressed="false">
+            🔍 大字版：關
+          </button>
+          <div class="progress-box">
+            <span id="progressText">學習進度 1/5</span>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="學習關卡導覽">
+        <button class="nav-tab active visited" data-target="1" type="button">
+          <span class="nav-tab-num">第一關 <span class="check-badge">✓</span></span>
+          <span class="nav-tab-label">地球自轉與日夜</span>
+        </button>
+        <button class="nav-tab" data-target="2" type="button">
+          <span class="nav-tab-num">第二關 <span class="check-badge">✓</span></span>
+          <span class="nav-tab-label">本初子午線與 UTC</span>
+        </button>
+        <button class="nav-tab" data-target="3" type="button">
+          <span class="nav-tab-num">第三關 <span class="check-badge">✓</span></span>
+          <span class="nav-tab-label">動手算時差</span>
+        </button>
+        <button class="nav-tab" data-target="4" type="button">
+          <span class="nav-tab-num">第四關 <span class="check-badge">✓</span></span>
+          <span class="nav-tab-label">換日線與夏令時間</span>
+        </button>
+        <button class="nav-tab" data-target="5" type="button">
+          <span class="nav-tab-num">第五關 <span class="check-badge">✓</span></span>
+          <span class="nav-tab-label">實戰小測驗</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =========================================
+         第一關：地球自轉與日夜
+         ========================================= -->
+    <section id="module-1" class="module-section active">
+      <div class="module-hero">
+        <span class="module-badge">第一關 • 基礎原理</span>
+        <h2>為什麼會有時區？因為地球是圓的，而且在自轉！</h2>
+        <p>太陽像一盞超大的手電筒，同一時間只能照亮地球的一半。當<strong>澳門</strong>陽光普照時，地球另一端的紐約正好是深夜。為了讓世界各地都能在「中午 12 點」看到太陽在頭頂，人類把地球劃分成 24 個主要時區。</p>
+      </div>
+
+      <div class="earth-layout">
+        <div class="card">
+          <div class="card-title">🛰️ 地球自轉模擬器（從北極上空往下看）</div>
+          <div class="canvas-wrapper">
+            <canvas id="earthCanvas"></canvas>
+          </div>
+          <div class="sim-controls">
+            <div class="sim-controls-top">
+              <button id="playPauseBtn" class="btn btn-primary" type="button">⏸ 暫停自轉</button>
+              <div style="font-size: 0.92rem; font-weight: 700; color: var(--indigo-900);">
+                目前基準時間 (UTC)：<span id="utcSliderLabel" style="color: var(--indigo-600);">12:00</span>
+              </div>
+            </div>
+            <input type="range" id="earthTimeSlider" min="0" max="23.75" step="0.25" value="12" aria-label="手動拖曳 UTC 時間軸" />
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--text-muted);">
+              <span>00:00 (倫敦午夜)</span>
+              <span>12:00 (倫敦正午)</span>
+              <span>23:45</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🏙️ 各大城市即時狀態</div>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.85rem;">
+            觀察以下 4 個城市在地球轉動時的當地時間與日夜變化：
+          </p>
+          <div class="city-status-grid" id="earthCityCards"></div>
+        </div>
+      </div>
+
+      <div class="formula-box">
+        <div style="font-weight: 800; font-size: 0.96rem;">💡 核心原理：360° ÷ 24小時 = 每15°差1小時</div>
+        <div class="formula-highlight">360°（地球一圈） ÷ 24 小時（一天） ＝ 每 15° 經度相差 1 小時</div>
+        <p style="font-size: 0.94rem;">
+          地球由<strong>西向東</strong>（從北極上空看是<strong>逆時針</strong>）自轉一圈需要 24 小時。每隔 15 度經度，太陽升起的時間就會相差 1 小時，全球因此劃分為 24 個主要時區！
+        </p>
+      </div>
+
+      <div class="module-footer">
+        <span style="color:var(--text-muted); font-size:0.9rem;">觀察完地球自轉後，前往下一關認識「世界時間起點」</span>
+        <button class="btn btn-primary" type="button" onclick="switchModule(2)">前往第二關：本初子午線與 UTC ➔</button>
+      </div>
+    </section>
+
+    <!-- =========================================
+         第二關：本初子午線與 UTC
+         ========================================= -->
+    <section id="module-2" class="module-section">
+      <div class="module-hero">
+        <span class="module-badge">第二關 • 全球座標</span>
+        <h2>本初子午線與 UTC：世界的時間起點</h2>
+        <p>全球約定以通過英國倫敦格林威治天文台的 <strong>0° 經線（本初子午線）</strong>作為時間起點，稱為 <strong>UTC+0</strong>。太陽從東方升起，因此<strong>往東走時間加 (+)</strong>，<strong>往西走時間減 (-)</strong>。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🗺️ 互動式世界時區地圖（點擊時區或城市探索「東加西減」）</div>
+        <div class="tz-map-wrapper" style="margin-bottom: 0;">
+          <div class="tz-map-readout" id="s2MapReadout">
+            從 0° 倫敦 (UTC+0) 往東 8 格 ➔ 澳門 (UTC+8)，比倫敦快 8 小時
+          </div>
+          <div class="tz-map-scroll">
+            <svg id="stage2TzMapSvg" viewBox="0 0 1250 380" preserveAspectRatio="xMidYMid meet" aria-label="第二關世界時區地圖"></svg>
+          </div>
+          <div class="tz-map-hint">
+            <span>💡 提示：點擊地圖上任意時區帶或城市標記，立即觀察與 0° 倫敦的時差。</span>
+            <span>🔴 0° 倫敦基準　🔵 目前所選時區　🟡 距離區間</span>
+          </div>
+        </div>
+
+        <div class="s2-controls-bar">
+          <button class="btn btn-outline" id="moveWestBtn" type="button">⬅ 往西走 (-1)</button>
+          <button class="btn btn-outline" id="jumpLondonBtn" type="button">📍 回到 0° 倫敦</button>
+          <button class="btn btn-primary" id="jumpMacauBtn" type="button">📍 跳到澳門 (UTC+8)</button>
+          <button class="btn btn-gold" id="moveEastBtn" type="button">往東走 (+1) ➡</button>
+        </div>
+
+        <div class="tz-info-panel">
+          <div>
+            <div style="font-size:0.84rem; color:var(--text-muted); font-weight:700;">目前選擇的時區與經度範圍</div>
+            <div style="font-size:1.35rem; font-weight:800; color:var(--indigo-900); margin:0.2rem 0;" id="tzInfoTitle">UTC+8（112.5°E ~ 127.5°E）</div>
+            <div style="font-size:0.95rem; color:var(--text-secondary); margin-bottom:0.35rem;" id="tzInfoCities">代表城市：澳門、香港、北京、新加坡</div>
+            <div style="font-size:0.95rem; font-weight:700; color:var(--indigo-600);" id="tzInfoDiff">在東半球：比倫敦快 8 小時 (+8)</div>
+          </div>
+
+          <div class="s2-clock-box">
+            <div style="font-size:0.84rem; color:var(--text-muted); font-weight:700;">當倫敦 (UTC+0) 是中午 12:00 時，這裡是：</div>
+            <div style="display:flex; align-items:center; justify-content:center; gap:0.5rem; margin:0.3rem 0;">
+              <span class="day-badge day-today" id="s2DayBadge">今日</span>
+              <span class="ew-time" id="ewTimeLabel">20:00</span>
+            </div>
+            <div style="font-size:0.84rem; color:var(--text-secondary);" id="ewExplainLabel">12:00 + 8 小時 ＝ 今日 20:00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-footer">
+        <button class="btn btn-outline" type="button" onclick="switchModule(1)">⬅ 返回第一關</button>
+        <button class="btn btn-primary" type="button" onclick="switchModule(3)">前往第三關：動手算時差 ➔</button>
+      </div>
+    </section>
+
+    <!-- =========================================
+         第三關：動手算時差
+         ========================================= -->
+    <section id="module-3" class="module-section">
+      <div class="module-hero">
+        <span class="module-badge">第三關 • 實戰心算</span>
+        <h2>動手算時差：兩地時間即時換算與數格地圖</h2>
+        <p>記住萬用公式：<strong>時差 ＝ 目標城市時區 － 出發地時區</strong>。選擇兩個城市並拖曳時間，直接在地圖上「一格一格數」，再對照下方的心算步驟與 24 小時作息條！</p>
+      </div>
+
+      <div class="card">
+        <div class="calc-selectors">
+          <div class="form-group">
+            <label for="cityASelect">📍 出發地（城市 A）</label>
+            <select id="cityASelect" class="form-select"></select>
+          </div>
+          <div style="text-align:center; padding-bottom: 0.35rem;">
+            <button class="btn btn-outline" id="swapCitiesBtn" type="button" title="互換城市">⇄ 互換</button>
+          </div>
+          <div class="form-group">
+            <label for="cityBSelect">🎯 目的地（城市 B）</label>
+            <select id="cityBSelect" class="form-select"></select>
+          </div>
+        </div>
+
+        <div style="background: var(--bg-subtle); padding: 0.95rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.45rem; font-size:0.92rem; font-weight:700;">
+            <span>拖曳調整「<span id="sliderCityAName">澳門</span>」的時間：</span>
+            <span id="sliderCityATime" style="color:var(--indigo-600);">14:00</span>
+          </div>
+          <input type="range" id="calcTimeSlider" min="0" max="47" step="1" value="28" aria-label="調整出發地時間" />
+        </div>
+
+        <!-- 雙時鐘卡片 -->
+        <div class="clock-compare-grid">
+          <div class="clock-card day-theme" id="clockCardA">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-weight:700; font-size:1.05rem;" id="cardACity">澳門 (UTC+8)</span>
+              <span class="day-badge day-today">今天</span>
+            </div>
+            <div class="clock-time-large" id="cardATime">14:00</div>
+            <div class="clock-meta" id="cardAPhase">☀️ 白天</div>
+          </div>
+
+          <div class="clock-card night-theme" id="clockCardB">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-weight:700; font-size:1.05rem;" id="cardBCity">紐約 (UTC-5)</span>
+              <span class="day-badge day-today" id="cardBDayBadge">今天</span>
+            </div>
+            <div class="clock-time-large" id="cardBTime">01:00</div>
+            <div class="clock-meta" id="cardBPhase">🌙 夜晚</div>
+          </div>
+        </div>
+
+        <!-- 世界時區數格地圖 -->
+        <div class="tz-map-wrapper">
+          <div class="tz-map-header">
+            <div style="font-weight: 800; color: var(--indigo-900); font-size: 1.02rem;">
+              🗺️ 世界時區數格地圖（直接數一數差幾格！）
+            </div>
+            <button type="button" class="btn btn-gold" id="animateCountBtn">▶ 動畫一格一格數</button>
+          </div>
+          <div class="tz-map-readout" id="tzMapReadout">
+            從 澳門 (UTC+8) 往西數 13 格 ➔ 紐約 (UTC-5)，相差 -13 小時
+          </div>
+          <div class="tz-map-scroll">
+            <svg id="stage3TzMapSvg" viewBox="0 0 1250 380" preserveAspectRatio="xMidYMid meet" aria-label="第三關世界時區數格地圖"></svg>
+          </div>
+          <div class="tz-map-hint">
+            <span>💡 提示：點擊地圖上的任意城市標記，即可快速切換為「目的地 (城市 B)」。</span>
+            <span>🔵 出發地　🟢 目的地　🟡 中間經過的時區格</span>
+          </div>
+        </div>
+
+        <!-- 一步步心算拆解 -->
+        <div class="step-breakdown">
+          <div style="font-weight: 800; color: var(--indigo-900); font-size: 0.98rem;">📝 一步步心算拆解</div>
+          <ul class="step-list" id="calcStepsList"></ul>
+        </div>
+
+        <!-- 雙軌 24 小時對照條 -->
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
+            <div style="font-weight: 700; color: var(--indigo-900);">📊 24 小時雙軌作息對照條（綠框＝適合打跨國電話！）</div>
+            <div id="callAdviceText" style="font-size: 0.86rem; font-weight: 700; color: var(--emerald-600);"></div>
+          </div>
+          <div class="timeline-box">
+            <div class="timeline-grid" id="dualTimeline"></div>
+          </div>
+          <div class="tl-legend">
+            <span><span class="legend-dot" style="background:#e2e8f0;"></span>睡眠 (23:00–07:00)</span>
+            <span><span class="legend-dot" style="background:#bae6fd;"></span>上班/上課 (09:00–18:00)</span>
+            <span><span class="legend-dot" style="background:#fef3c7;"></span>清醒休閒 (08:00, 19:00–22:00)</span>
+            <span><span class="legend-dot" style="background:transparent; border:2px solid var(--emerald-600);"></span>雙方皆清醒 (08:00–22:00)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-footer">
+        <button class="btn btn-outline" type="button" onclick="switchModule(2)">⬅ 返回第二關</button>
+        <button class="btn btn-primary" type="button" onclick="switchModule(4)">前往第四關：換日線與夏令時間 ➔</button>
+      </div>
+    </section>
+
+    <!-- =========================================
+         第四關：換日線與夏令時間
+         ========================================= -->
+    <section id="module-4" class="module-section">
+      <div class="module-hero">
+        <span class="module-badge">第四關 • 進階秘密</span>
+        <h2>換日線與夏令時間：為什麼飛越太平洋會「回到昨天」？</h2>
+        <p>在太平洋中央的 <strong>180° 經線</strong>是「國際換日線」。向東飛越換日線，日期要<strong>減一天</strong>；向西飛越換日線，日期要<strong>加一天</strong>！</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">✈️ 飛越太平洋動畫模擬器</div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem; align-items:center;">
+          <button class="btn btn-primary" id="routeEastBtn" type="button">東京 ✈ 洛杉磯（向東跨越，減一天）</button>
+          <button class="btn btn-outline" id="routeWestBtn" type="button">洛杉磯 ✈ 東京（向西跨越，加一天）</button>
+          <button class="btn btn-gold" id="launchFlightBtn" type="button" style="margin-left:auto;">🛫 點擊起飛模擬</button>
+        </div>
+
+        <div class="flight-stage">
+          <svg id="flightSvg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid meet">
+            <line x1="400" y1="10" x2="400" y2="210" stroke="#f43f5e" stroke-width="3.5" stroke-dasharray="8 6" />
+            <text id="flTxtIdl" x="400" y="26" fill="#fda4af" font-size="14" font-weight="bold" text-anchor="middle">180° 國際換日線</text>
+            <text id="flTxtEast" x="382" y="46" fill="#cbd5e1" font-size="11.5" text-anchor="end">◀ 東半球（日期較快）</text>
+            <text id="flTxtWest" x="418" y="46" fill="#cbd5e1" font-size="11.5" text-anchor="start">西半球（日期慢一天）▶</text>
+
+            <path d="M 20 60 Q 110 50 150 110 Q 130 165 60 180 L 20 180 Z" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+            <path d="M 650 55 Q 720 45 780 60 L 780 185 Q 700 175 660 120 Z" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+
+            <path d="M 135 120 Q 400 35 665 120" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 5" opacity="0.75" />
+
+            <circle cx="135" cy="120" r="8" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+            <text id="flTxtTokyo" x="135" y="152" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">東京 (UTC+9)</text>
+
+            <circle cx="665" cy="120" r="8" fill="#38bdf8" stroke="#ffffff" stroke-width="2" />
+            <text id="flTxtLA" x="665" y="152" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">洛杉磯 (UTC-8)</text>
+
+            <g id="planeGroup" transform="translate(135, 120)">
+              <circle r="16" fill="rgba(251, 191, 36, 0.25)" />
+              <text id="flTxtPlane" x="0" y="7" font-size="20" text-anchor="middle">✈️</text>
+            </g>
+          </svg>
+
+          <div class="flight-dashboard">
+            <div class="flight-stat">
+              <div class="flight-stat-label">出發當地時間</div>
+              <div class="flight-stat-val" id="flDepartTime">週五 17:00 (東京)</div>
+            </div>
+            <div class="flight-stat">
+              <div class="flight-stat-label">已飛行時間</div>
+              <div class="flight-stat-val" id="flElapsed">0.0 / 10 小時</div>
+            </div>
+            <div class="flight-stat">
+              <div class="flight-stat-label">目前所在當地時間</div>
+              <div class="flight-stat-val" id="flCurrentLocal" style="color: var(--gold-400);">週五 17:00</div>
+            </div>
+          </div>
+
+          <div class="idl-banner" id="idlBanner">
+            選擇航線後點擊「點擊起飛模擬」，看看跨越 180° 國際換日線會發生什麼事！
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">☀️ 夏令時間 (DST / 日光節約時間)</div>
+          <p style="font-size: 0.93rem; color: var(--text-secondary); margin-bottom: 0.65rem;">
+            歐美高緯度地區在夏天日照較長，會在春天把時鐘<strong>撥快 1 小時</strong>，秋天再撥回原狀。
+          </p>
+          <div style="background: var(--bg-subtle); padding: 0.85rem; border-radius: var(--radius-sm); font-size: 0.88rem;">
+            <strong>📌 與澳門 (UTC+8) 的時差變化：</strong><br />
+            • <strong>倫敦</strong>：冬季 UTC+0（慢澳門 8 小時）➔ 夏季 UTC+1（慢澳門 7 小時）<br />
+            • <strong>紐約</strong>：冬季 UTC-5（慢澳門 13 小時）➔ 夏季 UTC-4（慢澳門 12 小時）<br />
+            • 澳門、香港、日本、新加坡<strong>沒有</strong>夏令時間。
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⏱️ 半小時時區（不是每個國家都差整數！）</div>
+          <p style="font-size: 0.93rem; color: var(--text-secondary); margin-bottom: 0.65rem;">
+            少數國家為了配合國土中央的太陽位置，採用了<strong>30 分鐘</strong>甚至 45 分鐘的偏移。
+          </p>
+          <div style="background: var(--bg-subtle); padding: 0.85rem; border-radius: var(--radius-sm); font-size: 0.88rem;">
+            <strong>📌 常見例子：</strong><br />
+            • <strong>印度新德里</strong>：<code>UTC+5:30</code>（比澳門慢 <strong>2 小時 30 分</strong>）<br />
+            • <strong>澳洲阿得雷德</strong>：<code>UTC+9:30</code>（比澳門快 1 小時 30 分）<br />
+            • <strong>尼泊爾</strong>：<code>UTC+5:45</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-footer">
+        <button class="btn btn-outline" type="button" onclick="switchModule(3)">⬅ 返回第三關</button>
+        <button class="btn btn-primary" type="button" onclick="switchModule(5)">前往第五關：實戰小測驗 ➔</button>
+      </div>
+    </section>
+
+    <!-- =========================================
+         第五關：實戰小測驗
+         ========================================= -->
+    <section id="module-5" class="module-section">
+      <div class="module-hero">
+        <span class="module-badge">第五關 • 通關認證</span>
+        <h2>實戰小測驗：測試你的時區功力！</h2>
+        <p>共有 6 道貼近生活的情境選擇題，每題答完立刻顯示白話解題步驟，來挑戰「全球時間大師」稱號吧！</p>
+      </div>
+
+      <div class="card">
+        <div id="quizPlayArea">
+          <div style="display:flex; justify-content:space-between; font-size:0.9rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.45rem;">
+            <span id="quizCounter">第 1 / 6 題</span>
+            <span id="quizScoreLive">目前得分：0</span>
+          </div>
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" id="quizProgressFill"></div>
+          </div>
+
+          <div class="quiz-question" id="quizQuestionText">載入題目中...</div>
+          <div class="quiz-options" id="quizOptionsBox"></div>
+
+          <div class="quiz-feedback" id="quizFeedbackBox">
+            <div style="font-weight:800; margin-bottom:0.3rem;" id="quizFeedbackTitle"></div>
+            <div id="quizFeedbackExplain"></div>
+          </div>
+
+          <div style="margin-top: 1.2rem; text-align: right; display: none;" id="quizNextWrapper">
+            <button class="btn btn-primary" id="quizNextBtn" type="button">下一題 ➔</button>
+          </div>
+        </div>
+
+        <div class="quiz-result-box" id="quizResultBox">
+          <div class="score-circle">
+            <div class="score-num" id="finalScoreNum">6/6</div>
+            <div style="font-size:0.78rem; opacity:0.88;">答對題數</div>
+          </div>
+          <h3 style="font-size:1.35rem; color:var(--indigo-900);">測驗完成！你獲得的稱號是：</h3>
+          <div class="rank-badge" id="finalRankBadge">🏆 全球時間大師</div>
+          <p id="finalComment" style="color:var(--text-secondary); max-width:540px; margin:0 auto 1.4rem;"></p>
+          <button class="btn btn-gold" id="restartQuizBtn" type="button">🔄 重新挑戰測驗</button>
+        </div>
+      </div>
+
+      <div class="module-footer">
+        <button class="btn btn-outline" type="button" onclick="switchModule(4)">⬅ 返回第四關</button>
+        <button class="btn btn-outline" type="button" onclick="switchModule(1)">回到第一關複習 ↺</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =====================================================================
+       0. 全域狀態與共用工具函式
+       ===================================================================== */
+    const visitedModules = new Set([1]);
+    let currentModule = 1;
+    let isLargeText = false;
+
+    function formatHoursToHHMM(hoursFloat) {
+      const h = ((hoursFloat % 24) + 24) % 24;
+      const hrs = Math.floor(h);
+      const mins = Math.round((h - hrs) * 60);
+      const finalH = mins === 60 ? (hrs + 1) % 24 : hrs;
+      const finalM = mins === 60 ? 0 : mins;
+      return `${String(finalH).padStart(2, '0')}:${String(finalM).padStart(2, '0')}`;
+    }
+
+    function getDayPhase(hour) {
+      const h = ((hour % 24) + 24) % 24;
+      if (h >= 5 && h < 8) return { text: '🌅 清晨', isDay: true, bg: '#ffedd5', color: '#c2410c' };
+      if (h >= 8 && h < 17) return { text: '☀️ 白天', isDay: true, bg: '#fef3c7', color: '#b45309' };
+      if (h >= 17 && h < 20) return { text: '🌆 傍晚', isDay: false, bg: '#ffe4e6', color: '#be123c' };
+      return { text: '🌙 夜晚', isDay: false, bg: '#e0e7ff', color: '#3730a3' };
+    }
+
+    function getMapXForOffset(offset) {
+      return (offset + 12) * 50 + 25;
+    }
+
+    function switchModule(num) {
+      currentModule = num;
+      visitedModules.add(num);
+
+      document.querySelectorAll('.module-section').forEach(sec => sec.classList.remove('active'));
+      const targetSec = document.getElementById(`module-${num}`);
+      if (targetSec) targetSec.classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        const t = Number(tab.dataset.target);
+        tab.classList.toggle('active', t === num);
+        if (visitedModules.has(t)) tab.classList.add('visited');
+      });
+
+      const count = visitedModules.size;
+      document.getElementById('progressText').textContent = `學習進度 ${count}/5`;
+      document.getElementById('progressBar').style.width = `${(count / 5) * 100}%`;
+
+      if (num === 1) {
+        resizeEarthCanvas();
+      } else if (num === 2) {
+        renderStage2TzMap();
+      } else if (num === 3) {
+        renderStage3TzMap();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => switchModule(Number(tab.dataset.target)));
+    });
+
+    /* 大字版切換 */
+    const largeTextToggleBtn = document.getElementById('largeTextToggleBtn');
+    function updateFlightSvgFontSize() {
+      const map = isLargeText
+        ? { flTxtIdl: 18, flTxtEast: 15, flTxtWest: 15, flTxtTokyo: 19, flTxtLA: 19, flTxtPlane: 24 }
+        : { flTxtIdl: 14, flTxtEast: 11.5, flTxtWest: 11.5, flTxtTokyo: 14, flTxtLA: 14, flTxtPlane: 20 };
+      Object.keys(map).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('font-size', String(map[id]));
+      });
+    }
+
+    largeTextToggleBtn.addEventListener('click', () => {
+      isLargeText = !isLargeText;
+      document.body.classList.toggle('large-text', isLargeText);
+      largeTextToggleBtn.classList.toggle('active', isLargeText);
+      largeTextToggleBtn.setAttribute('aria-pressed', String(isLargeText));
+      largeTextToggleBtn.textContent = isLargeText ? '🔍 大字版：開' : '🔍 大字版：關';
+
+      resizeEarthCanvas();
+      renderStage2TzMap();
+      renderStage3TzMap();
+      updateFlightSvgFontSize();
+    });
+
+    /* =====================================================================
+       1. 第一關：地球自轉模擬器 (HTML5 Canvas)
+       ===================================================================== */
+    const earthCanvas = document.getElementById('earthCanvas');
+    const earthCtx = earthCanvas.getContext('2d');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const earthTimeSlider = document.getElementById('earthTimeSlider');
+    const utcSliderLabel = document.getElementById('utcSliderLabel');
+    const earthCityCards = document.getElementById('earthCityCards');
+
+    const earthCities = [
+      { name: '倫敦', offset: 0, color: '#ef4444', desc: '0° 本初子午線' },
+      { name: '澳門', offset: 8, color: '#f59e0b', desc: '東經 113.5°' },
+      { name: '東京', offset: 9, color: '#10b981', desc: '東經 139.7°' },
+      { name: '紐約', offset: -5, color: '#38bdf8', desc: '西經 74°' }
+    ];
+
+    let utcHour = 12.0;
+    let isEarthPlaying = true;
+    let lastEarthTs = 0;
+
+    function resizeEarthCanvas() {
+      if (!earthCanvas) return;
+      const rect = earthCanvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      earthCanvas.width = Math.round(rect.width * dpr);
+      earthCanvas.height = Math.round(rect.height * dpr);
+      earthCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawEarthScene();
+    }
+
+    function drawEarthScene() {
+      const rect = earthCanvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      if (w === 0 || h === 0) return;
+
+      earthCtx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.43;
+      const cy = h * 0.52;
+      const r = Math.min(w * 0.29, h * 0.37);
+
+      // 1. 太陽光箭頭（從右側射入）
+      const sunStartX = w - 18;
+      const sunEndX = cx + r + 24;
+      earthCtx.save();
+      earthCtx.strokeStyle = '#fbbf24';
+      earthCtx.fillStyle = '#fbbf24';
+      earthCtx.lineWidth = isLargeText ? 3 : 2.2;
+      const rayOffsets = [-0.65, -0.22, 0.22, 0.65];
+      rayOffsets.forEach(factor => {
+        const y = cy + r * factor;
+        earthCtx.beginPath();
+        earthCtx.moveTo(sunStartX, y);
+        earthCtx.lineTo(sunEndX, y);
+        earthCtx.stroke();
+
+        // 箭頭
+        earthCtx.beginPath();
+        earthCtx.moveTo(sunEndX, y);
+        earthCtx.lineTo(sunEndX + 9, y - 5);
+        earthCtx.lineTo(sunEndX + 9, y + 5);
+        earthCtx.closePath();
+        earthCtx.fill();
+      });
+
+      earthCtx.font = `bold ${isLargeText ? 18 : 14}px ${getComputedStyle(document.body).fontFamily}`;
+      earthCtx.textAlign = 'center';
+      earthCtx.fillStyle = '#fde68a';
+      earthCtx.fillText('☀️ 太陽光', (sunStartX + sunEndX) / 2, cy - r * 0.88);
+      earthCtx.restore();
+
+      // 2. 地球本體（右半白天、左半夜晚）
+      earthCtx.save();
+      earthCtx.beginPath();
+      earthCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      earthCtx.clip();
+
+      // 右半：白天（亮藍綠）
+      const dayGrad = earthCtx.createRadialGradient(cx + r * 0.35, cy, r * 0.1, cx, cy, r);
+      dayGrad.addColorStop(0, '#38bdf8');
+      dayGrad.addColorStop(0.65, '#0284c7');
+      dayGrad.addColorStop(1, '#0369a1');
+      earthCtx.fillStyle = dayGrad;
+      earthCtx.fillRect(cx, cy - r, r, r * 2);
+
+      // 左半：夜晚（深藍黑）
+      const nightGrad = earthCtx.createLinearGradient(cx - r, cy, cx, cy);
+      nightGrad.addColorStop(0, '#0f172a');
+      nightGrad.addColorStop(1, '#1e293b');
+      earthCtx.fillStyle = nightGrad;
+      earthCtx.fillRect(cx - r, cy - r, r, r * 2);
+
+      // 15° 經線（隨地球自轉）
+      earthCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      earthCtx.lineWidth = 1;
+      for (let i = 0; i < 24; i++) {
+        const localH = (utcHour + i) % 24;
+        const ang = -((localH - 12) / 24) * Math.PI * 2;
+        earthCtx.beginPath();
+        earthCtx.moveTo(cx, cy);
+        earthCtx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+        earthCtx.stroke();
+      }
+
+      // 晨昏線（中央分隔線）
+      earthCtx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+      earthCtx.lineWidth = 2;
+      earthCtx.beginPath();
+      earthCtx.moveTo(cx, cy - r);
+      earthCtx.lineTo(cx, cy + r);
+      earthCtx.stroke();
+
+      // 北極中心點
+      earthCtx.fillStyle = '#ffffff';
+      earthCtx.beginPath();
+      earthCtx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      earthCtx.fill();
+      earthCtx.restore();
+
+      // 地球外框
+      earthCtx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+      earthCtx.lineWidth = 2;
+      earthCtx.beginPath();
+      earthCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      earthCtx.stroke();
+
+      // 白天/夜晚文字標示
+      earthCtx.font = `bold ${isLargeText ? 15 : 12}px ${getComputedStyle(document.body).fontFamily}`;
+      earthCtx.textAlign = 'center';
+      earthCtx.fillStyle = '#e0f2fe';
+      earthCtx.fillText('白天', cx + r * 0.45, cy + 5);
+      earthCtx.fillStyle = '#94a3b8';
+      earthCtx.fillText('夜晚', cx - r * 0.45, cy + 5);
+
+      // 3. 逆時針自轉箭頭（左上方弧線）
+      earthCtx.save();
+      const arcR = r + 15;
+      earthCtx.strokeStyle = '#38bdf8';
+      earthCtx.lineWidth = 2.2;
+      earthCtx.beginPath();
+      earthCtx.arc(cx, cy, arcR, -Math.PI * 0.65, -Math.PI * 0.92, true);
+      earthCtx.stroke();
+      const tipAng = -Math.PI * 0.92;
+      const tipX = cx + Math.cos(tipAng) * arcR;
+      const tipY = cy + Math.sin(tipAng) * arcR;
+      earthCtx.fillStyle = '#38bdf8';
+      earthCtx.beginPath();
+      earthCtx.arc(tipX, tipY, 4, 0, Math.PI * 2);
+      earthCtx.fill();
+      earthCtx.font = `bold ${isLargeText ? 14 : 11}px ${getComputedStyle(document.body).fontFamily}`;
+      earthCtx.textAlign = 'right';
+      earthCtx.fillText('↺ 逆時針自轉', cx - r * 0.55, cy - r - 12);
+      earthCtx.restore();
+
+      // 4. 繪製 4 個城市標記
+      const fontSize = isLargeText ? 15 : 12;
+      earthCtx.font = `bold ${fontSize}px ${getComputedStyle(document.body).fontFamily}`;
+      earthCities.forEach(city => {
+        const localH = ((utcHour + city.offset) % 24 + 24) % 24;
+        const ang = -((localH - 12) / 24) * Math.PI * 2;
+        const px = cx + Math.cos(ang) * r;
+        const py = cy + Math.sin(ang) * r;
+
+        // 城市圓點
+        earthCtx.fillStyle = city.color;
+        earthCtx.beginPath();
+        earthCtx.arc(px, py, isLargeText ? 7.5 : 6, 0, Math.PI * 2);
+        earthCtx.fill();
+        earthCtx.strokeStyle = '#ffffff';
+        earthCtx.lineWidth = 2;
+        earthCtx.stroke();
+
+        // 標籤位置
+        const labelR = r + (isLargeText ? 26 : 21);
+        const lx = cx + Math.cos(ang) * labelR;
+        const ly = cy + Math.sin(ang) * labelR;
+        const text = `${city.name}`;
+        const tw = earthCtx.measureText(text).width + 12;
+        const th = isLargeText ? 24 : 20;
+
+        earthCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        earthCtx.strokeStyle = city.color;
+        earthCtx.lineWidth = 1.5;
+        earthCtx.beginPath();
+        earthCtx.roundRect(lx - tw / 2, ly - th / 2, tw, th, 8);
+        earthCtx.fill();
+        earthCtx.stroke();
+
+        earthCtx.fillStyle = '#ffffff';
+        earthCtx.textAlign = 'center';
+        earthCtx.textBaseline = 'middle';
+        earthCtx.fillText(text, lx, ly);
+      });
+      earthCtx.textBaseline = 'alphabetic';
+    }
+
+    function updateEarthCards() {
+      utcSliderLabel.textContent = formatHoursToHHMM(utcHour);
+      earthCityCards.innerHTML = earthCities.map(city => {
+        const localH = ((utcHour + city.offset) % 24 + 24) % 24;
+        const phase = getDayPhase(localH);
+        const sign = city.offset >= 0 ? `+${city.offset}` : `${city.offset}`;
+        return `
+          <div class="city-mini-card ${phase.isDay ? 'is-day' : 'is-night'}">
+            <div>
+              <div style="font-weight:800; color:var(--indigo-900);">
+                <span class="city-dot" style="background:${city.color};"></span>${city.name}
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">${city.desc} (UTC${sign})</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="city-time-big">${formatHoursToHHMM(localH)}</div>
+              <span class="phase-tag" style="background:${phase.bg}; color:${phase.color};">${phase.text}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function animateEarth(ts) {
+      if (!lastEarthTs) lastEarthTs = ts;
+      const dt = (ts - lastEarthTs) / 1000;
+      lastEarthTs = ts;
+
+      if (isEarthPlaying && currentModule === 1) {
+        utcHour = (utcHour + dt * 1.1) % 24;
+        earthTimeSlider.value = (Math.floor(utcHour * 4) / 4).toFixed(2);
+        drawEarthScene();
+        updateEarthCards();
+      }
+      requestAnimationFrame(animateEarth);
+    }
+
+    playPauseBtn.addEventListener('click', () => {
+      isEarthPlaying = !isEarthPlaying;
+      playPauseBtn.textContent = isEarthPlaying ? '⏸ 暫停自轉' : '▶ 播放自轉';
+    });
+
+    earthTimeSlider.addEventListener('input', (e) => {
+      isEarthPlaying = false;
+      playPauseBtn.textContent = '▶ 播放自轉';
+      utcHour = parseFloat(e.target.value);
+      drawEarthScene();
+      updateEarthCards();
+    });
+
+    window.addEventListener('resize', resizeEarthCanvas);
+
+    /* =====================================================================
+       2. 第二關：本初子午線與 UTC 世界時區互動地圖
+       ===================================================================== */
+    const tzBandData = {
+      '-12': '貝克島（無人島）', '-11': '美屬薩摩亞', '-10': '夏威夷（檀香山）',
+      '-9': '阿拉斯加（安克拉治）', '-8': '洛杉磯、溫哥華', '-7': '丹佛、鳳凰城',
+      '-6': '芝加哥、墨西哥城', '-5': '紐約、多倫多', '-4': '聖地牙哥、哈利法克斯',
+      '-3': '聖保羅、布宜諾斯艾利斯', '-2': '南喬治亞島', '-1': '維德角',
+      '0': '倫敦（格林威治）、里斯本', '1': '巴黎、柏林、羅馬', '2': '開羅、雅典、約翰尼斯堡',
+      '3': '莫斯科、伊斯坦堡、利雅德', '4': '杜拜、巴庫', '5': '喀拉蚩、塔什干',
+      '6': '達卡、阿拉木圖', '7': '曼谷、河內、雅加達', '8': '澳門、香港、北京、新加坡',
+      '9': '東京、首爾', '10': '雪梨、墨爾本、關島', '11': '索羅門群島', '12': '奧克蘭、斐濟'
+    };
+
+    const stage2Cities = [
+      { name: '檀香山', offset: -10, mapY: 235 },
+      { name: '洛杉磯', offset: -8, mapY: 185 },
+      { name: '紐約', offset: -5, mapY: 165 },
+      { name: '倫敦', offset: 0, mapY: 130, highlight: 'london' },
+      { name: '巴黎', offset: 1, mapY: 162 },
+      { name: '杜拜', offset: 4, mapY: 205 },
+      { name: '澳門', offset: 8, mapY: 205, highlight: 'macau' },
+      { name: '東京', offset: 9, mapY: 175 },
+      { name: '雪梨', offset: 10, mapY: 315 }
+    ];
+
+    const stage2TzMapSvg = document.getElementById('stage2TzMapSvg');
+    let stage2Offset = 8; // 預設澳門
+
+    function getLongitudeRangeText(off) {
+      if (off === 0) return '7.5°W ~ 7.5°E（中心 0°）';
+      if (off === 12) return '172.5°E ~ 180°';
+      if (off === -12) return '172.5°W ~ 180°';
+      const center = Math.abs(off) * 15;
+      const hemi = off > 0 ? 'E' : 'W';
+      return `${center - 7.5}°${hemi} ~ ${center + 7.5}°${hemi}`;
+    }
+
+    function renderStage2TzMap() {
+      if (!stage2TzMapSvg) return;
+      const offSel = stage2Offset;
+      const minOff = Math.min(0, offSel);
+      const maxOff = Math.max(0, offSel);
+
+      const headerFontSize = isLargeText ? 16 : 12;
+      const cityFontSize = isLargeText ? 15 : 11.5;
+      const bannerFontSize = isLargeText ? 16 : 12.5;
+      const pinRadius = isLargeText ? 8 : 6;
+
+      const svgParts = [];
+
+      // 25 條垂直時區帶
+      for (let off = -12; off <= 12; off++) {
+        const x = (off + 12) * 50;
+        const isZero = off === 0;
+        const isSelected = off === offSel;
+        const isBetween = off > minOff && off < maxOff;
+
+        let fill = off % 2 === 0 ? '#f8fafc' : '#f1f5f9';
+        if (isBetween) fill = '#fef3c7';
+        if (isZero) fill = '#ffe4e6';
+        if (isSelected) fill = '#dbeafe';
+
+        let headFill = '#e2e8f0';
+        let headText = '#1e293b';
+        if (isZero) { headFill = '#e11d48'; headText = '#ffffff'; }
+        if (isSelected) { headFill = '#2563eb'; headText = '#ffffff'; }
+
+        svgParts.push(`
+          <rect class="map-col-hit" data-s2-offset="${off}" x="${x}" y="0" width="50" height="380" fill="${fill}" stroke="#e2e8f0" stroke-width="1" />
+          <rect class="map-col-hit" data-s2-offset="${off}" x="${x}" y="0" width="50" height="32" fill="${headFill}" />
+          <text x="${x + 25}" y="21" text-anchor="middle" font-size="${headerFontSize}" font-weight="800" fill="${headText}" pointer-events="none">${off > 0 ? '+' + off : off}</text>
+        `);
+      }
+
+      // 東西半球標籤
+      svgParts.push(`
+        <g pointer-events="none">
+          <rect x="20" y="39" width="235" height="26" rx="13" fill="rgba(79, 70, 229, 0.14)" />
+          <text x="137" y="57" text-anchor="middle" font-size="${bannerFontSize}" font-weight="800" fill="#3730a3">← 往西減 (-)</text>
+          <rect x="995" y="39" width="235" height="26" rx="13" fill="rgba(217, 119, 6, 0.16)" />
+          <text x="1112" y="57" text-anchor="middle" font-size="${bannerFontSize}" font-weight="800" fill="#b45309">往東加 (+) →</text>
+        </g>
+      `);
+
+      // 簡化大陸剪影
+      svgParts.push(`
+        <g fill="rgba(100, 116, 139, 0.22)" stroke="rgba(71, 85, 105, 0.35)" stroke-width="1.5" pointer-events="none">
+          <path d="M 435 55 L 515 50 L 530 85 L 470 105 L 430 82 Z" />
+          <path d="M 115 78 L 265 70 L 385 98 L 405 148 L 355 205 L 310 225 L 250 190 L 185 170 L 130 120 Z" />
+          <path d="M 335 230 L 420 238 L 465 280 L 425 352 L 375 358 L 345 295 Z" />
+          <path d="M 565 88 L 690 72 L 760 110 L 725 162 L 620 168 L 575 145 Z" />
+          <path d="M 565 178 L 695 175 L 755 225 L 715 335 L 645 340 L 585 260 Z" />
+          <path d="M 745 78 L 995 72 L 1135 110 L 1095 210 L 975 238 L 895 245 L 820 222 L 755 182 Z" />
+          <path d="M 995 278 L 1130 272 L 1155 328 L 1065 348 L 1005 325 Z" />
+        </g>
+      `);
+
+      // 0° 本初子午線
+      const x0 = getMapXForOffset(0);
+      svgParts.push(`
+        <line x1="${x0}" y1="32" x2="${x0}" y2="380" stroke="#e11d48" stroke-width="3.5" stroke-dasharray="7 5" pointer-events="none" />
+        <rect x="${x0 - 82}" y="348" width="164" height="24" rx="12" fill="#e11d48" pointer-events="none" />
+        <text x="${x0}" y="365" text-anchor="middle" font-size="${isLargeText ? 14 : 11.5}" font-weight="800" fill="#ffffff" pointer-events="none">0° 本初子午線 (倫敦)</text>
+      `);
+
+      // 距離箭頭
+      if (offSel !== 0) {
+        const xSel = getMapXForOffset(offSel);
+        const arrowY = 86;
+        const dir = offSel > 0 ? 1 : -1;
+        const arrowColor = offSel > 0 ? '#d97706' : '#4f46e5';
+        const tipX = xSel - dir * 6;
+        const midX = (x0 + xSel) / 2;
+        const labelTxt = offSel > 0 ? `往東 ${offSel} 格 = +${offSel} 小時` : `往西 ${Math.abs(offSel)} 格 = ${offSel} 小時`;
+        const boxW = isLargeText ? 210 : 165;
+
+        svgParts.push(`
+          <g pointer-events="none">
+            <line x1="${x0}" y1="${arrowY}" x2="${tipX}" y2="${arrowY}" stroke="${arrowColor}" stroke-width="4" />
+            <polygon points="${xSel},${arrowY} ${xSel - dir * 13},${arrowY - 7} ${xSel - dir * 13},${arrowY + 7}" fill="${arrowColor}" />
+            <circle cx="${x0}" cy="${arrowY}" r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.5" />
+            <rect x="${midX - boxW / 2}" y="${arrowY - 30}" width="${boxW}" height="24" rx="12" fill="${arrowColor}" />
+            <text x="${midX}" y="${arrowY - 13}" text-anchor="middle" font-size="${isLargeText ? 14.5 : 12}" font-weight="800" fill="#ffffff">${labelTxt}</text>
+          </g>
+        `);
+      }
+
+      // 9 個城市標記
+      stage2Cities.forEach(city => {
+        const cx = getMapXForOffset(city.offset);
+        const cy = city.mapY;
+        const isSel = city.offset === offSel;
+        const isLondon = city.highlight === 'london';
+        const isMacau = city.highlight === 'macau';
+
+        let dotFill = '#475569';
+        let pillFill = '#ffffff';
+        let textFill = '#1e293b';
+        let pillStroke = '#94a3b8';
+
+        if (isLondon) { dotFill = '#e11d48'; pillFill = '#e11d48'; textFill = '#ffffff'; pillStroke = '#9f1239'; }
+        if (isMacau) { dotFill = '#d97706'; pillFill = '#f59e0b'; textFill = '#1e1b4b'; pillStroke = '#b45309'; }
+        if (isSel) { dotFill = '#2563eb'; pillFill = '#1d4ed8'; textFill = '#ffffff'; pillStroke = '#1e3a8a'; }
+
+        const pillW = isLargeText ? (city.name.length * 16 + 26) : (city.name.length * 13 + 20);
+        const pillH = isLargeText ? 26 : 21;
+
+        svgParts.push(`
+          <g class="map-city-pin" data-s2-offset="${city.offset}" transform="translate(${cx}, ${cy})">
+            <circle r="${(isLondon || isMacau || isSel) ? pinRadius + 3 : pinRadius}" fill="${dotFill}" stroke="#ffffff" stroke-width="2" />
+            <rect x="${-pillW / 2}" y="${pinRadius + 5}" width="${pillW}" height="${pillH}" rx="10" fill="${pillFill}" stroke="${pillStroke}" stroke-width="1.5" />
+            <text x="0" y="${pinRadius + (isLargeText ? 23 : 19)}" text-anchor="middle" font-size="${cityFontSize}" font-weight="800" fill="${textFill}">${city.name}</text>
+          </g>
+        `);
+      });
+
+      stage2TzMapSvg.innerHTML = svgParts.join('');
+
+      stage2TzMapSvg.querySelectorAll('[data-s2-offset]').forEach(el => {
+        el.addEventListener('click', () => {
+          stage2Offset = Number(el.dataset.s2Offset);
+          updateStage2UI();
+        });
+      });
+    }
+
+    function updateStage2UI() {
+      const off = stage2Offset;
+      const sign = off > 0 ? `+${off}` : `${off}`;
+      const cityMain = tzBandData[String(off)].split('、')[0];
+
+      const readout = document.getElementById('s2MapReadout');
+      if (off === 0) {
+        readout.textContent = '目前在 0° 本初子午線：倫敦 (UTC+0)，這是全球時間的基準起點！';
+      } else if (off > 0) {
+        readout.textContent = `從 0° 倫敦 (UTC+0) 往東 ${off} 格 ➔ ${cityMain} (UTC+${off})，比倫敦快 ${off} 小時`;
+      } else {
+        readout.textContent = `從 0° 倫敦 (UTC+0) 往西 ${Math.abs(off)} 格 ➔ ${cityMain} (UTC${off})，比倫敦慢 ${Math.abs(off)} 小時`;
+      }
+
+      document.getElementById('tzInfoTitle').textContent = `UTC${sign}（${getLongitudeRangeText(off)}）`;
+      document.getElementById('tzInfoCities').textContent = `代表城市：${tzBandData[String(off)]}`;
+      document.getElementById('tzInfoDiff').textContent = off === 0
+        ? '全球時間基準點 (時差 0 小時)'
+        : (off > 0 ? `在東半球：比倫敦快 ${off} 小時 (+${off})` : `在西半球：比倫敦慢 ${Math.abs(off)} 小時 (${off})`);
+
+      const rawH = 12 + off;
+      let dayText = '今日';
+      let dayClass = 'day-today';
+      if (rawH < 0) { dayText = '昨日'; dayClass = 'day-yesterday'; }
+      else if (rawH >= 24) { dayText = '明日'; dayClass = 'day-tomorrow'; }
+
+      const localH = ((rawH % 24) + 24) % 24;
+      const phase = getDayPhase(localH);
+      const badge = document.getElementById('s2DayBadge');
+      badge.textContent = dayText;
+      badge.className = `day-badge ${dayClass}`;
+      document.getElementById('ewTimeLabel').textContent = formatHoursToHHMM(localH);
+
+      document.getElementById('ewExplainLabel').textContent = off === 0
+        ? `基準點：中午 12:00（${phase.text}）`
+        : (off > 0
+          ? `12:00 + ${off} 小時 ＝ ${dayText} ${formatHoursToHHMM(localH)}（${phase.text}）`
+          : `12:00 - ${Math.abs(off)} 小時 ＝ ${dayText} ${formatHoursToHHMM(localH)}（${phase.text}）`);
+
+      renderStage2TzMap();
+    }
+
+    document.getElementById('moveWestBtn').addEventListener('click', () => {
+      if (stage2Offset > -12) { stage2Offset--; updateStage2UI(); }
+    });
+    document.getElementById('moveEastBtn').addEventListener('click', () => {
+      if (stage2Offset < 12) { stage2Offset++; updateStage2UI(); }
+    });
+    document.getElementById('jumpLondonBtn').addEventListener('click', () => {
+      stage2Offset = 0; updateStage2UI();
+    });
+    document.getElementById('jumpMacauBtn').addEventListener('click', () => {
+      stage2Offset = 8; updateStage2UI();
+    });
+
+    /* =====================================================================
+       3. 第三關：動手算時差 & 世界時區數格地圖
+       ===================================================================== */
+    const calcCities = [
+      { id: 'macau', name: '澳門', offset: 8, label: 'UTC+8', mapY: 205 },
+      { id: 'london', name: '倫敦', offset: 0, label: 'UTC+0', mapY: 130 },
+      { id: 'tokyo', name: '東京', offset: 9, label: 'UTC+9', mapY: 175 },
+      { id: 'newyork', name: '紐約', offset: -5, label: 'UTC-5', mapY: 165 },
+      { id: 'la', name: '洛杉磯', offset: -8, label: 'UTC-8', mapY: 185 },
+      { id: 'paris', name: '巴黎', offset: 1, label: 'UTC+1', mapY: 160 },
+      { id: 'sydney', name: '雪梨', offset: 10, label: 'UTC+10', mapY: 315 },
+      { id: 'dubai', name: '杜拜', offset: 4, label: 'UTC+4', mapY: 205 },
+      { id: 'india', name: '新德里', offset: 5.5, label: 'UTC+5:30', mapY: 215 },
+      { id: 'honolulu', name: '檀香山', offset: -10, label: 'UTC-10', mapY: 235 }
+    ];
+
+    const cityASelect = document.getElementById('cityASelect');
+    const cityBSelect = document.getElementById('cityBSelect');
+    const calcTimeSlider = document.getElementById('calcTimeSlider');
+    const stage3TzMapSvg = document.getElementById('stage3TzMapSvg');
+    const tzMapReadout = document.getElementById('tzMapReadout');
+    const animateCountBtn = document.getElementById('animateCountBtn');
+
+    let mapAnimTimer = null;
+    let activeAnimStep = null;
+
+    function formatDiffHours(diff) {
+      const sign = diff >= 0 ? '+' : '-';
+      const absD = Math.abs(diff);
+      const h = Math.floor(absD);
+      const m = Math.round((absD - h) * 60);
+      return m > 0 ? `${sign}${h} 小時 ${m} 分` : `${sign}${h} 小時`;
+    }
+
+    function initCalculator() {
+      const opts = calcCities.map(c => `<option value="${c.id}">${c.name} (${c.label})</option>`).join('');
+      cityASelect.innerHTML = opts;
+      cityBSelect.innerHTML = opts;
+      cityASelect.value = 'macau';
+      cityBSelect.value = 'newyork';
+      updateCalculator();
+    }
+
+    function stopMapCountingAnimation() {
+      if (mapAnimTimer) {
+        clearInterval(mapAnimTimer);
+        mapAnimTimer = null;
+      }
+      activeAnimStep = null;
+      if (animateCountBtn) animateCountBtn.textContent = '▶ 動畫一格一格數';
+    }
+
+    function buildHopSteps(offsetA, offsetB) {
+      const steps = [];
+      const diff = offsetB - offsetA;
+      if (diff === 0) return steps;
+      const dir = diff > 0 ? 1 : -1;
+      let cur = offsetA;
+      let count = 0;
+
+      while (Math.abs(offsetB - cur) >= 1) {
+        const next = cur + dir;
+        count += 1;
+        steps.push({ from: cur, to: next, label: String(count), value: count });
+        cur = next;
+      }
+      if (Math.abs(offsetB - cur) > 0.01) {
+        steps.push({ from: cur, to: offsetB, label: '+0.5', value: count + 0.5 });
+      }
+      return steps;
+    }
+
+    function renderStage3TzMap() {
+      if (!stage3TzMapSvg) return;
+      const cityA = calcCities.find(c => c.id === cityASelect.value);
+      const cityB = calcCities.find(c => c.id === cityBSelect.value);
+      if (!cityA || !cityB) return;
+
+      const diff = cityB.offset - cityA.offset;
+      const steps = buildHopSteps(cityA.offset, cityB.offset);
+      const minOff = Math.min(cityA.offset, cityB.offset);
+      const maxOff = Math.max(cityA.offset, cityB.offset);
+
+      if (activeAnimStep === null) {
+        if (diff === 0) {
+          tzMapReadout.textContent = `${cityA.name} (${cityA.label}) 與 ${cityB.name} (${cityB.label}) 在同一個時區，相差 0 小時！`;
+        } else {
+          const dirText = diff > 0 ? '往東數' : '往西數';
+          const absDiffStr = Number.isInteger(Math.abs(diff)) ? Math.abs(diff) : Math.abs(diff).toFixed(1);
+          tzMapReadout.textContent = `從 ${cityA.name} (${cityA.label}) ${dirText} ${absDiffStr} 格 ➔ ${cityB.name} (${cityB.label})，相差 ${formatDiffHours(diff)}`;
+        }
+      }
+
+      const headerFontSize = isLargeText ? 16 : 12;
+      const cityFontSize = isLargeText ? 15 : 11.5;
+      const hopFontSize = isLargeText ? 14 : 11;
+      const pinRadius = isLargeText ? 8 : 6;
+      const svgParts = [];
+
+      for (let off = -12; off <= 12; off++) {
+        const x = (off + 12) * 50;
+        const isA = off === Math.floor(cityA.offset);
+        const isB = off === Math.floor(cityB.offset);
+        const isBetween = off > minOff && off < maxOff;
+
+        let fill = off % 2 === 0 ? '#f8fafc' : '#f1f5f9';
+        if (isBetween) fill = '#fef3c7';
+        if (isA) fill = '#dbeafe';
+        if (isB) fill = '#d1fae5';
+
+        const headFill = isA ? '#2563eb' : (isB ? '#059669' : (off === 0 ? '#fde68a' : '#e2e8f0'));
+        const headText = (isA || isB) ? '#ffffff' : '#1e293b';
+
+        svgParts.push(`
+          <rect class="map-col-hit" data-offset="${off}" x="${x}" y="0" width="50" height="380" fill="${fill}" stroke="#e2e8f0" stroke-width="1" />
+          <rect x="${x}" y="0" width="50" height="32" fill="${headFill}" pointer-events="none" />
+          <text x="${x + 25}" y="21" text-anchor="middle" font-size="${headerFontSize}" font-weight="800" fill="${headText}" pointer-events="none">${off > 0 ? '+' + off : off}</text>
+        `);
+      }
+
+      // 簡化大陸剪影
+      svgParts.push(`
+        <g fill="rgba(100, 116, 139, 0.22)" stroke="rgba(71, 85, 105, 0.35)" stroke-width="1.5" pointer-events="none">
+          <path d="M 435 55 L 515 50 L 530 85 L 470 105 L 430 82 Z" />
+          <path d="M 115 78 L 265 70 L 385 98 L 405 148 L 355 205 L 310 225 L 250 190 L 185 170 L 130 120 Z" />
+          <path d="M 335 230 L 420 238 L 465 280 L 425 352 L 375 358 L 345 295 Z" />
+          <path d="M 565 88 L 690 72 L 760 110 L 725 162 L 620 168 L 575 145 Z" />
+          <path d="M 565 178 L 695 175 L 755 225 L 715 335 L 645 340 L 585 260 Z" />
+          <path d="M 745 78 L 995 72 L 1135 110 L 1095 210 L 975 238 L 895 245 L 820 222 L 755 182 Z" />
+          <path d="M 995 278 L 1130 272 L 1155 328 L 1065 348 L 1005 325 Z" />
+        </g>
+      `);
+
+      const x0 = getMapXForOffset(0);
+      svgParts.push(`
+        <line x1="${x0}" y1="32" x2="${x0}" y2="380" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 5" pointer-events="none" />
+        <text x="${x0}" y="370" text-anchor="middle" font-size="${isLargeText ? 14 : 11}" font-weight="800" fill="#b45309">0° 本初子午線</text>
+      `);
+
+      // 跳格弧線
+      const hopBaseY = 76;
+      steps.forEach((st, idx) => {
+        const x1 = getMapXForOffset(st.from);
+        const x2 = getMapXForOffset(st.to);
+        const mx = (x1 + x2) / 2;
+        const arcPeakY = hopBaseY - 26;
+        const isVisible = activeAnimStep === null || idx <= activeAnimStep;
+        const isCurrent = activeAnimStep === idx;
+        const strokeColor = isCurrent ? '#e11d48' : (diff > 0 ? '#d97706' : '#4f46e5');
+        const opacity = isVisible ? 1 : 0.16;
+
+        svgParts.push(`
+          <g opacity="${opacity}" pointer-events="none">
+            <path d="M ${x1} ${hopBaseY} Q ${mx} ${arcPeakY} ${x2} ${hopBaseY}" fill="none" stroke="${strokeColor}" stroke-width="${isCurrent ? 4 : 2.5}" />
+            <circle cx="${mx}" cy="${arcPeakY + 8}" r="${isLargeText ? 13 : 10.5}" fill="${isCurrent ? '#e11d48' : strokeColor}" stroke="#ffffff" stroke-width="1.5" />
+            <text x="${mx}" y="${arcPeakY + (isLargeText ? 13 : 12)}" text-anchor="middle" font-size="${hopFontSize}" font-weight="800" fill="#ffffff">${st.label}</text>
+          </g>
+        `);
+      });
+
+      // 10 個城市標記
+      calcCities.forEach(city => {
+        const cx = getMapXForOffset(city.offset);
+        const cy = city.mapY;
+        const isA = city.id === cityA.id;
+        const isB = city.id === cityB.id;
+
+        const dotFill = isA ? '#2563eb' : (isB ? '#059669' : '#475569');
+        const pillFill = isA ? '#1d4ed8' : (isB ? '#047857' : '#ffffff');
+        const textFill = (isA || isB) ? '#ffffff' : '#1e293b';
+        const pillStroke = isA ? '#1e40af' : (isB ? '#065f46' : '#94a3b8');
+        const pillW = isLargeText ? (city.name.length * 16 + 24) : (city.name.length * 13 + 18);
+        const pillH = isLargeText ? 26 : 21;
+
+        svgParts.push(`
+          <g class="map-city-pin" data-city-id="${city.id}" transform="translate(${cx}, ${cy})">
+            <circle r="${isA || isB ? pinRadius + 3 : pinRadius}" fill="${dotFill}" stroke="#ffffff" stroke-width="2" />
+            <rect x="${-pillW / 2}" y="${pinRadius + 5}" width="${pillW}" height="${pillH}" rx="10" fill="${pillFill}" stroke="${pillStroke}" stroke-width="1.5" />
+            <text x="0" y="${pinRadius + (isLargeText ? 23 : 19)}" text-anchor="middle" font-size="${cityFontSize}" font-weight="800" fill="${textFill}">${city.name}</text>
+          </g>
+        `);
+      });
+
+      stage3TzMapSvg.innerHTML = svgParts.join('');
+
+      stage3TzMapSvg.querySelectorAll('.map-city-pin').forEach(pin => {
+        pin.addEventListener('click', () => {
+          const cid = pin.dataset.cityId;
+          if (cid && cid !== cityBSelect.value) {
+            cityBSelect.value = cid;
+            updateCalculator();
+          }
+        });
+      });
+
+      stage3TzMapSvg.querySelectorAll('.map-col-hit').forEach(col => {
+        col.addEventListener('click', () => {
+          const off = Number(col.dataset.offset);
+          const matchCity = calcCities.find(c => Math.floor(c.offset) === off);
+          if (matchCity && matchCity.id !== cityBSelect.value) {
+            cityBSelect.value = matchCity.id;
+            updateCalculator();
+          }
+        });
+      });
+    }
+
+    function startMapCountingAnimation() {
+      const cityA = calcCities.find(c => c.id === cityASelect.value);
+      const cityB = calcCities.find(c => c.id === cityBSelect.value);
+      const steps = buildHopSteps(cityA.offset, cityB.offset);
+
+      if (steps.length === 0) {
+        tzMapReadout.textContent = `${cityA.name} 與 ${cityB.name} 在同一個時區，相差 0 小時！`;
+        return;
+      }
+
+      if (mapAnimTimer) {
+        stopMapCountingAnimation();
+        renderStage3TzMap();
+        return;
+      }
+
+      const diff = cityB.offset - cityA.offset;
+      const dirText = diff > 0 ? '往東數' : '往西數';
+      let idx = 0;
+      animateCountBtn.textContent = '⏹ 停止數格';
+
+      const tick = () => {
+        activeAnimStep = idx;
+        const curStep = steps[idx];
+        const sign = diff > 0 ? '+' : '-';
+        tzMapReadout.textContent = `正在${dirText}：第 ${curStep.value} 格（${sign}${curStep.value} 小時）...`;
+        renderStage3TzMap();
+
+        idx++;
+        if (idx >= steps.length) {
+          clearInterval(mapAnimTimer);
+          mapAnimTimer = null;
+          animateCountBtn.textContent = '▶ 再數一次';
+          setTimeout(() => {
+            if (!mapAnimTimer) {
+              activeAnimStep = null;
+              renderStage3TzMap();
+            }
+          }, 1200);
+        }
+      };
+
+      tick();
+      mapAnimTimer = setInterval(tick, 420);
+    }
+
+    animateCountBtn.addEventListener('click', startMapCountingAnimation);
+
+    function getHourCategory(h) {
+      if (h >= 9 && h <= 18) return 'tl-work';
+      if (h >= 8 && h <= 22) return 'tl-awake';
+      return 'tl-sleep';
+    }
+
+    function renderDualTimeline(cityA, cityB, currentHourA, diff) {
+      const container = document.getElementById('dualTimeline');
+      let rowA = `<div class="timeline-row"><div class="tl-label">${cityA.name}</div>`;
+      let rowB = `<div class="timeline-row"><div class="tl-label">${cityB.name}</div>`;
+      const goodHoursA = [];
+
+      for (let hA = 0; hA < 24; hA++) {
+        const hB = Math.floor(((hA + diff) % 24 + 24) % 24);
+        const catA = getHourCategory(hA);
+        const catB = getHourCategory(hB);
+        const isOverlap = catA !== 'tl-sleep' && catB !== 'tl-sleep';
+        if (isOverlap) goodHoursA.push(hA);
+
+        const isCur = hA === currentHourA ? 'tl-current' : '';
+        const ovClass = isOverlap ? 'tl-overlap' : '';
+
+        rowA += `<div class="tl-cell ${catA} ${ovClass} ${isCur}">${hA}</div>`;
+        rowB += `<div class="tl-cell ${catB} ${ovClass} ${isCur}">${hB}</div>`;
+      }
+      rowA += `</div>`;
+      rowB += `</div>`;
+      container.innerHTML = rowA + rowB;
+
+      const advice = document.getElementById('callAdviceText');
+      advice.textContent = goodHoursA.length > 0
+        ? `💡 建議通話時段（${cityA.name}時間）：${goodHoursA[0]}:00 起共 ${goodHoursA.length} 個重疊小時`
+        : `💡 兩地幾乎日夜顛倒，建議約清晨或深夜通話`;
+    }
+
+    function updateCalculator() {
+      const cityA = calcCities.find(c => c.id === cityASelect.value);
+      const cityB = calcCities.find(c => c.id === cityBSelect.value);
+      const timeA = Number(calcTimeSlider.value) * 0.5;
+      const diff = cityB.offset - cityA.offset;
+      const rawTimeB = timeA + diff;
+
+      let dayShiftText = '今天';
+      let dayBadgeClass = 'day-today';
+      if (rawTimeB < 0) { dayShiftText = '昨天'; dayBadgeClass = 'day-yesterday'; }
+      else if (rawTimeB >= 24) { dayShiftText = '明天'; dayBadgeClass = 'day-tomorrow'; }
+
+      const timeB = ((rawTimeB % 24) + 24) % 24;
+      const phaseA = getDayPhase(timeA);
+      const phaseB = getDayPhase(timeB);
+
+      document.getElementById('sliderCityAName').textContent = cityA.name;
+      document.getElementById('sliderCityATime').textContent = formatHoursToHHMM(timeA);
+
+      document.getElementById('cardACity').textContent = `${cityA.name} (${cityA.label})`;
+      document.getElementById('cardATime').textContent = formatHoursToHHMM(timeA);
+      document.getElementById('cardAPhase').textContent = phaseA.text;
+      document.getElementById('clockCardA').className = `clock-card ${phaseA.isDay ? 'day-theme' : 'night-theme'}`;
+
+      document.getElementById('cardBCity').textContent = `${cityB.name} (${cityB.label})`;
+      document.getElementById('cardBTime').textContent = formatHoursToHHMM(timeB);
+      document.getElementById('cardBPhase').textContent = phaseB.text;
+      document.getElementById('clockCardB').className = `clock-card ${phaseB.isDay ? 'day-theme' : 'night-theme'}`;
+
+      const badgeB = document.getElementById('cardBDayBadge');
+      badgeB.textContent = dayShiftText;
+      badgeB.className = `day-badge ${dayBadgeClass}`;
+
+      const offsetAStr = cityA.offset >= 0 ? `+${cityA.offset}` : `${cityA.offset}`;
+      const offsetBStr = cityB.offset >= 0 ? `+${cityB.offset}` : `${cityB.offset}`;
+      let step3Text = '';
+      if (rawTimeB < 0) {
+        step3Text = `因為 ${formatHoursToHHMM(timeA)} 加上 (${formatDiffHours(diff)}) 變成負數，跨過午夜回到<strong>昨天</strong>，加上 24 小時得到 <strong>昨天 ${formatHoursToHHMM(timeB)}</strong>。`;
+      } else if (rawTimeB >= 24) {
+        step3Text = `因為 ${formatHoursToHHMM(timeA)} 加上 (${formatDiffHours(diff)}) 超過 24:00，跨過午夜進入<strong>明天</strong>，減去 24 小時得到 <strong>明天 ${formatHoursToHHMM(timeB)}</strong>。`;
+      } else {
+        step3Text = `直接加減：${formatHoursToHHMM(timeA)} ${diff >= 0 ? '+' : '-'} ${formatDiffHours(Math.abs(diff)).replace('+','')} ＝ <strong>今天 ${formatHoursToHHMM(timeB)}</strong>。`;
+      }
+
+      document.getElementById('calcStepsList').innerHTML = `
+        <li><span class="step-num">1</span><span>找出兩地時區：出發地 ${cityA.name} 是 <strong>${cityA.label}</strong>，目的地 ${cityB.name} 是 <strong>${cityB.label}</strong>。</span></li>
+        <li><span class="step-num">2</span><span>計算時差（目標 － 出發地）：<code>(${offsetBStr}) － (${offsetAStr}) ＝ ${diff >= 0 ? '+' + diff : diff}</code>，代表 ${cityB.name} 比 ${cityA.name} <strong>${diff === 0 ? '完全同步' : (diff > 0 ? '快 ' + formatDiffHours(diff).replace('+','') : '慢 ' + formatDiffHours(Math.abs(diff)).replace('+',''))}</strong>。</span></li>
+        <li><span class="step-num">3</span><span>${step3Text}</span></li>
+      `;
+
+      renderDualTimeline(cityA, cityB, Math.floor(timeA), diff);
+      stopMapCountingAnimation();
+      renderStage3TzMap();
+    }
+
+    cityASelect.addEventListener('change', updateCalculator);
+    cityBSelect.addEventListener('change', updateCalculator);
+    calcTimeSlider.addEventListener('input', updateCalculator);
+    document.getElementById('swapCitiesBtn').addEventListener('click', () => {
+      const tmp = cityASelect.value;
+      cityASelect.value = cityBSelect.value;
+      cityBSelect.value = tmp;
+      updateCalculator();
+    });
+
+    /* =====================================================================
+       4. 第四關：飛越太平洋模擬器
+       ===================================================================== */
+    let flightDirection = 'east';
+    let flightAnimId = null;
+
+    const routeEastBtn = document.getElementById('routeEastBtn');
+    const routeWestBtn = document.getElementById('routeWestBtn');
+    const launchFlightBtn = document.getElementById('launchFlightBtn');
+    const planeGroup = document.getElementById('planeGroup');
+    const flDepartTime = document.getElementById('flDepartTime');
+    const flElapsed = document.getElementById('flElapsed');
+    const flCurrentLocal = document.getElementById('flCurrentLocal');
+    const idlBanner = document.getElementById('idlBanner');
+
+    function setFlightRoute(dir) {
+      flightDirection = dir;
+      if (flightAnimId) cancelAnimationFrame(flightAnimId);
+      routeEastBtn.className = dir === 'east' ? 'btn btn-primary' : 'btn btn-outline';
+      routeWestBtn.className = dir === 'west' ? 'btn btn-primary' : 'btn btn-outline';
+
+      if (dir === 'east') {
+        planeGroup.setAttribute('transform', 'translate(135, 120)');
+        flDepartTime.textContent = '週五 17:00 (東京)';
+        flElapsed.textContent = '0.0 / 10 小時';
+        flCurrentLocal.textContent = '週五 17:00';
+        idlBanner.innerHTML = '準備起飛：從<strong>東京 (UTC+9)</strong> 向東飛往<strong>洛杉磯 (UTC-8)</strong>，飛行時間 10 小時。';
+      } else {
+        planeGroup.setAttribute('transform', 'translate(665, 120)');
+        flDepartTime.textContent = '週五 12:00 (洛杉磯)';
+        flElapsed.textContent = '0.0 / 11 小時';
+        flCurrentLocal.textContent = '週五 12:00';
+        idlBanner.innerHTML = '準備起飛：從<strong>洛杉磯 (UTC-8)</strong> 向西飛往<strong>東京 (UTC+9)</strong>，飛行時間 11 小時。';
+      }
+    }
+
+    function startFlightSimulation() {
+      if (flightAnimId) cancelAnimationFrame(flightAnimId);
+      const durationMs = 4000;
+      const startTime = performance.now();
+      const totalFlightHrs = flightDirection === 'east' ? 10 : 11;
+
+      function step(now) {
+        const progress = Math.min((now - startTime) / durationMs, 1);
+        const t = flightDirection === 'east' ? progress : 1 - progress;
+        const x = (1 - t) * (1 - t) * 135 + 2 * (1 - t) * t * 400 + t * t * 665;
+        const y = (1 - t) * (1 - t) * 120 + 2 * (1 - t) * t * 35 + t * t * 120;
+        planeGroup.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+
+        flElapsed.textContent = `${(progress * totalFlightHrs).toFixed(1)} / ${totalFlightHrs} 小時`;
+
+        if (flightDirection === 'east') {
+          if (progress < 0.5) {
+            flCurrentLocal.textContent = `週五 ${formatHoursToHHMM(17 + progress * 10)}`;
+            idlBanner.innerHTML = '✈️ 正在飛往太平洋中央，即將跨越 180° 國際換日線...';
+          } else if (progress < 1) {
+            flCurrentLocal.textContent = `週五 ${formatHoursToHHMM((17 - 17 + progress * 10 + 24) % 24)}`;
+            idlBanner.innerHTML = '✨ <strong>向東跨越國際換日線！日期減一天！</strong> 當地竟然還沒到週五下午！';
+          } else {
+            flCurrentLocal.textContent = '週五 10:00 (抵達！)';
+            idlBanner.innerHTML = '🎉 抵達洛杉磯！東京週五 17:00 出發，飛了 10 小時，降落竟是<strong>同一個週五早上 10:00</strong>，宛如賺回一天！';
+          }
+        } else {
+          if (progress < 0.5) {
+            flCurrentLocal.textContent = `週五 ${formatHoursToHHMM(12 + progress * 11)}`;
+            idlBanner.innerHTML = '✈️ 正在向西飛越太平洋，即將跨越 180° 國際換日線...';
+          } else if (progress < 1) {
+            flCurrentLocal.textContent = `週六 ${formatHoursToHHMM((12 + 17 + progress * 11) % 24)}`;
+            idlBanner.innerHTML = '✨ <strong>向西跨越國際換日線！日期加一天！</strong> 直接跳進隔天！';
+          } else {
+            flCurrentLocal.textContent = '週六 16:00 (抵達！)';
+            idlBanner.innerHTML = '🎉 抵達東京！洛杉磯週五中午出發，飛了 11 小時，降落時已經是<strong>週六下午 16:00</strong>，少了一整個晚上！';
+          }
+        }
+
+        if (progress < 1) flightAnimId = requestAnimationFrame(step);
+      }
+      flightAnimId = requestAnimationFrame(step);
+    }
+
+    routeEastBtn.addEventListener('click', () => setFlightRoute('east'));
+    routeWestBtn.addEventListener('click', () => setFlightRoute('west'));
+    launchFlightBtn.addEventListener('click', startFlightSimulation);
+
+    /* =====================================================================
+       5. 第五關：實戰小測驗 (6 題)
+       ===================================================================== */
+    const quizQuestions = [
+      {
+        q: '1. 地球自轉一圈是 360°，一天有 24 小時。請問每隔多少經度，時區就會相差 1 小時？',
+        options: ['10 度', '15 度', '24 度', '30 度'],
+        ans: 1,
+        explain: '核心公式：360° ÷ 24 小時 ＝ 15°。因此每 15 度經度就相差 1 小時。'
+      },
+      {
+        q: '2. 關於「東加西減」的原則，以下哪一個說法是正確的？',
+        options: ['越往西邊走，時間越快（數字越大）', '越往東邊走，時間越快（要加小時）', '全球所有地方的時間都一樣', '只有北半球需要加減時差'],
+        ans: 1,
+        explain: '地球由西向東自轉，東邊的地方較早看到太陽，所以「東加西減」，越往東時間越快。'
+      },
+      {
+        q: '3. 澳門是 UTC+8，東京是 UTC+9。當澳門是中午 12:00 時，東京現在是幾點？',
+        options: ['上午 11:00', '中午 12:00', '下午 13:00', '下午 14:00'],
+        ans: 2,
+        explain: '時差 ＝ 東京(+9) － 澳門(+8) ＝ +1 小時。12:00 + 1 小時 ＝ 下午 13:00。'
+      },
+      {
+        q: '4. 澳門是 UTC+8，倫敦（冬季）是 UTC+0。當澳門是晚上 20:00 時，倫敦是幾點？',
+        options: ['早上 08:00', '中午 12:00', '下午 14:00', '隔天凌晨 04:00'],
+        ans: 1,
+        explain: '時差 ＝ 倫敦(0) － 澳門(+8) ＝ -8 小時。20:00 － 8 小時 ＝ 中午 12:00。'
+      },
+      {
+        q: '5. 搭飛機從東京「向東」飛越 180° 國際換日線前往美國洛杉磯，日期應該怎麼調整？',
+        options: ['日期減一天', '日期加一天', '日期完全不變', '日期加兩天'],
+        ans: 0,
+        explain: '由東半球向東跨越 180° 國際換日線進入西半球，日期要「減一天」，所以常出現降落時還是同一天早上的神奇現象。'
+      },
+      {
+        q: '6. 澳門是 UTC+8，印度新德里採用半小時時區 UTC+5:30。當澳門是下午 15:00 時，新德里是幾點？',
+        options: ['下午 13:00', '中午 12:30', '下午 17:30', '中午 12:00'],
+        ans: 1,
+        explain: '時差 ＝ (+5.5) － (+8) ＝ -2.5 小時（慢 2 小時 30 分）。15:00 減去 2 小時 30 分 ＝ 中午 12:30。'
+      }
+    ];
+
+    let qIndex = 0;
+    let qScore = 0;
+    let qAnswered = false;
+
+    const quizPlayArea = document.getElementById('quizPlayArea');
+    const quizResultBox = document.getElementById('quizResultBox');
+    const quizCounter = document.getElementById('quizCounter');
+    const quizScoreLive = document.getElementById('quizScoreLive');
+    const quizProgressFill = document.getElementById('quizProgressFill');
+    const quizQuestionText = document.getElementById('quizQuestionText');
+    const quizOptionsBox = document.getElementById('quizOptionsBox');
+    const quizFeedbackBox = document.getElementById('quizFeedbackBox');
+    const quizFeedbackTitle = document.getElementById('quizFeedbackTitle');
+    const quizFeedbackExplain = document.getElementById('quizFeedbackExplain');
+    const quizNextWrapper = document.getElementById('quizNextWrapper');
+    const quizNextBtn = document.getElementById('quizNextBtn');
+
+    function renderQuestion() {
+      qAnswered = false;
+      const item = quizQuestions[qIndex];
+      quizCounter.textContent = `第 ${qIndex + 1} / ${quizQuestions.length} 題`;
+      quizScoreLive.textContent = `目前得分：${qScore}`;
+      quizProgressFill.style.width = `${(qIndex / quizQuestions.length) * 100}%`;
+      quizQuestionText.textContent = item.q;
+
+      quizFeedbackBox.className = 'quiz-feedback';
+      quizNextWrapper.style.display = 'none';
+
+      const labels = ['A', 'B', 'C', 'D'];
+      quizOptionsBox.innerHTML = item.options.map((opt, idx) => `
+        <button class="quiz-opt-btn" type="button" data-idx="${idx}">
+          <strong style="color:var(--indigo-600);">${labels[idx]}.</strong> <span>${opt}</span>
+        </button>
+      `).join('');
+
+      quizOptionsBox.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleAnswer(Number(btn.dataset.idx), btn));
+      });
+    }
+
+    function handleAnswer(selectedIdx, btnEl) {
+      if (qAnswered) return;
+      qAnswered = true;
+      const item = quizQuestions[qIndex];
+      const allBtns = quizOptionsBox.querySelectorAll('.quiz-opt-btn');
+      allBtns.forEach(b => { b.disabled = true; });
+
+      if (selectedIdx === item.ans) {
+        qScore++;
+        btnEl.classList.add('correct');
+        quizFeedbackBox.className = 'quiz-feedback show fb-correct';
+        quizFeedbackTitle.textContent = '✅ 答對了！太棒了！';
+      } else {
+        btnEl.classList.add('wrong');
+        allBtns[item.ans].classList.add('correct');
+        quizFeedbackBox.className = 'quiz-feedback show fb-wrong';
+        quizFeedbackTitle.textContent = '❌ 差一點點，看看解題步驟：';
+      }
+
+      quizScoreLive.textContent = `目前得分：${qScore}`;
+      quizFeedbackExplain.textContent = item.explain;
+      quizNextBtn.textContent = qIndex === quizQuestions.length - 1 ? '查看測驗結果 🏆' : '下一題 ➔';
+      quizNextWrapper.style.display = 'block';
+    }
+
+    quizNextBtn.addEventListener('click', () => {
+      qIndex++;
+      if (qIndex < quizQuestions.length) renderQuestion();
+      else showQuizResult();
+    });
+
+    function showQuizResult() {
+      quizPlayArea.style.display = 'none';
+      quizResultBox.style.display = 'block';
+      document.getElementById('finalScoreNum').textContent = `${qScore}/${quizQuestions.length}`;
+
+      let rank = '🌱 時區探索新手';
+      let comment = '你已經踏出認識世界時間的第一步！建議回到第三關多玩幾次時差計算機，很快就能熟練！';
+      if (qScore === 6) {
+        rank = '🏆 全球時間大師';
+        comment = '滿分通關！你已經完全掌握地球自轉、UTC 換算、國際換日線與半小時時區了！';
+      } else if (qScore >= 4) {
+        rank = '✈️ 跨國時間達人';
+        comment = '表現非常優秀！絕大部分的時區概念都難不倒你，出國旅遊或跨國通話都沒問題！';
+      } else if (qScore >= 2) {
+        rank = '🧭 時區見習旅人';
+        comment = '不錯的開始！只要再多熟練「東加西減」與「目標減出發地」，就能輕鬆拿滿分！';
+      }
+
+      document.getElementById('finalRankBadge').textContent = rank;
+      document.getElementById('finalComment').textContent = comment;
+    }
+
+    document.getElementById('restartQuizBtn').addEventListener('click', () => {
+      qIndex = 0;
+      qScore = 0;
+      quizResultBox.style.display = 'none';
+      quizPlayArea.style.display = 'block';
+      renderQuestion();
+    });
+
+    /* =====================================================================
+       6. 安全初始化所有模組
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        resizeEarthCanvas();
+        updateEarthCards();
+        requestAnimationFrame(animateEarth);
+        updateStage2UI();
+        initCalculator();
+        setFlightRoute('east');
+        renderQuestion();
+      } catch (err) {
+        console.error('初始化錯誤:', err);
+      }
+    });
+  </script>
+</body>
+</html>
